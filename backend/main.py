@@ -16,7 +16,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./portfolio.db")
+default_sqlite = "sqlite:////tmp/portfolio.db" if os.environ.get("VERCEL") else "sqlite:///./portfolio.db"
+DATABASE_URL = os.environ.get("DATABASE_URL", default_sqlite)
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
