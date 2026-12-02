@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 import os
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, field_validator
 from sqlalchemy import Column, DateTime, Integer, String, Text, create_engine
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
@@ -49,8 +49,16 @@ def get_db():
 
 class ContactRequest(BaseModel):
     name: str
-    email: EmailStr
+    email: str
     message: str
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        cleaned = value.strip()
+        if "@" not in cleaned or "." not in cleaned.split("@")[-1]:
+            raise ValueError("Invalid email address")
+        return cleaned
 
 
 @app.get("/health")
